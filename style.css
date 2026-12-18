@@ -1,0 +1,48 @@
+:root {
+  --ink: #1b2440;
+  --soft: #56607d;
+  --line: #c9d0e0;
+  --page: #eef1f8;
+  --panel: #fff;
+  --go: #17795b;
+  color: var(--ink);
+  background: var(--page);
+  font: 16px/1.45 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 1180px; padding: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 14px; }
+h1 { margin: 0 8px 0 0; font-size: 1.9rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.field { display: grid; gap: 3px; font-size: .85rem; color: var(--soft); min-width: 0; }
+.grow { flex: 1 1 200px; max-width: 340px; }
+select, button {
+  font: inherit; font-size: 1rem; color: var(--ink); background: var(--panel);
+  border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 42px; max-width: 100%;
+}
+select { width: 100%; }
+button { font-weight: 650; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--go); border-color: var(--go); color: #fff; }
+button.primary:hover { background: #105f47; }
+:focus-visible { outline: 3px solid #3b6fe0; outline-offset: 2px; }
+#stage { position: relative; height: clamp(440px, 64vh, 640px); background: var(--panel); border-radius: 16px; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#card {
+  position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%);
+  width: min(400px, calc(100% - 32px)); padding: 22px; background: var(--panel);
+  border: 2px solid var(--ink); border-radius: 16px;
+}
+#card h2 { margin: 0 0 6px; font-size: 1.35rem; line-height: 1.25; overflow-wrap: anywhere; }
+#card p { margin: 0 0 16px; }
+#cardStats { margin: 0 0 16px; padding-left: 20px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tools { margin: 0 0 18px; }
+#readout { font-weight: 650; font-variant-numeric: tabular-nums; margin-left: 4px; }
+#message { margin: 10px 0; min-height: 1.45em; color: #a3262b; font-weight: 600; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 16px; align-items: start; }
+input[type=range] { width: 100%; min-height: 42px; margin: 0; accent-color: var(--go); }
+details { margin-top: 20px; max-width: 68ch; }
+summary { cursor: pointer; font-weight: 650; }
+body.dropping #stage { outline: 4px dashed var(--go); outline-offset: -4px; }

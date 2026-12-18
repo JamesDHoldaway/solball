@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solball</title>
+<meta name="description" content="Sing the right solfege note to get the ball through the hole.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='12' width='9' height='10' fill='%231f9e78'/><rect x='12' y='22' width='9' height='10' fill='%231f9e78'/><circle cx='16' cy='16' r='5' fill='%231b2440'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Solball</h1>
+  <label class="field grow">Song <select id="song"></select></label>
+  <label class="field" id="trackField" hidden>Part <select id="track"></select></label>
+  <button id="importBtn" type="button">Import sheet music</button>
+  <input id="file" type="file" accept=".musicxml,.xml,.mxl" hidden>
+</header>
+
+<main>
+  <div id="stage">
+    <canvas id="canvas" role="img" aria-label="Game: staff notation above, walls with holes at each note's pitch below"></canvas>
+    <section id="card" aria-live="polite">
+      <h2 id="cardTitle"></h2>
+      <p id="cardText"></p>
+      <ul id="cardStats" hidden></ul>
+      <div class="row">
+        <button id="sing" type="button" class="primary">Start singing</button>
+        <button id="keys" type="button">Try it with arrow keys</button>
+      </div>
+    </section>
+  </div>
+
+  <p id="message" role="status"></p>
+
+  <div class="row tools">
+    <button id="hearDo" type="button">Hear do</button>
+    <button id="hearNote" type="button">Hear this note</button>
+    <button id="restart" type="button">Start over</button>
+    <output id="readout"></output>
+  </div>
+
+  <div class="settings">
+    <label class="field">Syllables
+      <select id="labels">
+        <option value="show">Always show</option>
+        <option value="after">After I sing it</option>
+      </select>
+    </label>
+    <label class="field">Hole size
+      <select id="tol">
+        <option value="0.75">Roomy</option>
+        <option value="0.5">Normal</option>
+        <option value="0.3">Tight</option>
+      </select>
+    </label>
+    <label class="field">Do is
+      <select id="transpose"></select>
+    </label>
+    <label class="field">Octave
+      <select id="octave">
+        <option value="any">Any octave</option>
+        <option value="written">As written</option>
+      </select>
+    </label>
+    <label class="field" id="minorField">Minor keys
+      <select id="minor">
+        <option value="la">Start on la</option>
+        <option value="do">Start on do</option>
+      </select>
+    </label>
+    <label class="field"><span>Speed: <span id="bpmOut"></span></span>
+      <input id="bpm" type="range" min="30" max="160" step="2">
+    </label>
+  </div>
+
+  <details>
+    <summary>Getting sheet music in</summary>
+    <p>Solball reads MusicXML files (<code>.musicxml</code>, <code>.mxl</code> or <code>.xml</code>). In MuseScore, use File → Export and choose MusicXML. Finale, Sibelius, Dorico and Flat can export it too.</p>
+    <p>For a PDF or a photo, run it through a music scanner such as Audiveris (free) first, check the result, then export MusicXML. You can also drop a file anywhere on this page. Your files and your voice stay on this device.</p>
+  </details>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

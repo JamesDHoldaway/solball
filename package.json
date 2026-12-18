@@ -1,0 +1,11 @@
+{
+  "name": "solball",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 5180",
+    "test": "node --test"
+  },
+  "devDependencies": { "@xmldom/xmldom": "^0.9.8" }
+}
