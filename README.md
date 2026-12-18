@@ -1,5 +1,7 @@
 # Solball
 
+**[Play it here](https://jamesdholdaway.github.io/solball/)**
+
 Sing the right solfege note to get the ball through the hole. Like the do-re-mi ball trend, but with real songs: load sheet music, and Solball turns the melody into movable-do solfege and waits at every note until you sing it.
 
 ## Run it
