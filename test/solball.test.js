@@ -56,10 +56,22 @@ for (const ext of ['musicxml', 'mxl']) {
 }
 
 test('built-in songs fill whole measures', () => {
-  for (const s of SONGS) {
-    const { notes, barlines } = s.tracks[0];
+  for (const s of SONGS) for (const { notes, barlines } of s.tracks) {
     const end = notes.at(-1).start + notes.at(-1).dur;
     for (const b of barlines) assert.ok(notes.some((n) => n.start === b) || b === end, `${s.title} bar at ${b}`);
+  }
+});
+
+test('belltones match the solfege in the Belltones Overview', () => {
+  const expected = {
+    'Belltone #1': ['do re mi fa sol fa mi re do do mi sol mi do', 'do ti la', 'la ti do re mi re do ti la la do mi do la'],
+    'Belltone #2 (thirds)': ['do mi re fa mi sol fa la sol ti la do re ti do', 'do la ti sol la fa sol mi fa re mi do re ti do'],
+    'Belltone #3': ['do re mi fa sol sol mi do', 'do ti la', 'la ti do re mi mi do la'],
+  };
+  for (const [title, sections] of Object.entries(expected)) {
+    const [whole, ...parts] = SONGS.find((s) => s.title === title).tracks;
+    assert.deepEqual(parts.map((p) => names(p.notes)), sections);
+    assert.equal(names(whole.notes), sections.join(' '));
   }
 });
 

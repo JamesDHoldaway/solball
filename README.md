@@ -20,6 +20,10 @@ Import a MusicXML file (`.musicxml`, `.mxl`, `.xml`). In MuseScore: File → Exp
 
 PDFs and photos aren't read directly. Run them through a music scanner such as [Audiveris](https://github.com/Audiveris/audiveris) first, check the result, and export MusicXML.
 
+## Built in
+
+Five songs, and three belltones. Use **Part** to drill one section of a belltone or sing the whole thing.
+
 ## Practice options
 
 - **Syllables: After I sing it** hides the syllables and colors until you get each note. Use this for real sight-reading.

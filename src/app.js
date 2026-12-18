@@ -14,9 +14,7 @@ let song = songs[0];
 let track = song.tracks[0];
 let names = [];
 let run = null;
-let mode = 'idle'; // idle | mic | keys
-let keyPitch = 60;
-const held = new Set();
+let playing = false;
 
 // --- settings ----------------------------------------------------------------
 
@@ -49,12 +47,27 @@ function fillSelect(select, labels, chosen) {
   select.replaceChildren(...labels.map((label, i) => new Option(label, i, false, i === chosen)));
 }
 
+function fillSongs() {
+  const groups = new Map();
+  songs.forEach((s, i) => {
+    const name = s.group ?? 'Imported';
+    if (!groups.has(name)) {
+      const group = document.createElement('optgroup');
+      group.label = name;
+      groups.set(name, group);
+    }
+    groups.get(name).append(new Option(s.title, i));
+  });
+  $('song').replaceChildren(...groups.values());
+  $('song').value = songs.indexOf(song);
+}
+
 function openSong(next) {
   song = next;
-  fillSelect($('song'), songs.map((s) => s.title), songs.indexOf(song));
+  fillSongs();
   fillSelect($('track'), song.tracks.map((t) => t.name), song.best);
   $('trackField').hidden = song.tracks.length < 2;
-  $('bpm').value = Math.min(song.tempo ?? 72, 84);
+  $('bpm').value = Math.min(song.tempo ?? 72, 90);
   showBpm();
   openTrack(song.tracks[song.best]);
 }
@@ -82,7 +95,7 @@ function refreshNames() {
 }
 
 function reset() {
-  mode = 'idle';
+  playing = false;
   audio.closeMic();
   run = new Run(track.notes, options());
   const home = doOf(track.notes[0], { doMinor: doMinor() });
@@ -96,8 +109,8 @@ function reset() {
 }
 
 function updateButtons() {
-  $('hearNote').disabled = mode === 'idle';
-  $('restart').disabled = mode === 'idle';
+  $('hearNote').disabled = !playing;
+  $('restart').disabled = !playing;
 }
 
 async function importFile(file) {
@@ -119,23 +132,20 @@ const say = (text) => ($('message').textContent = text);
 
 // --- playing ---------------------------------------------------------------------
 
-async function start(nextMode) {
+async function start() {
   say('');
   const starting = run;
-  if (nextMode === 'mic') {
-    try {
-      await audio.openMic();
-    } catch (err) {
-      say(err.name === 'NotAllowedError'
-        ? 'Solball needs your microphone. Allow it in the browser, then press Start singing again.'
-        : `Couldn't open the microphone. ${err.message}`);
-      return;
-    }
-    if (run !== starting) return audio.closeMic(); // song changed while asking
+  try {
+    await audio.openMic();
+  } catch (err) {
+    say(err.name === 'NotAllowedError'
+      ? 'Solball needs your microphone. Allow it in the browser, then try again.'
+      : `Couldn't open the microphone. ${err.message}`);
+    return;
   }
+  if (run !== starting) return audio.closeMic(); // song changed while asking
   run = new Run(track.notes, options());
-  mode = nextMode;
-  keyPitch = run.target() - 4;
+  playing = true;
   view.center = null;
   $('card').hidden = true;
   updateButtons();
@@ -159,7 +169,7 @@ function hearNote() {
 }
 
 function finish() {
-  mode = 'idle';
+  playing = false;
   audio.closeMic();
   const clean = run.cleanCount();
   const total = track.notes.length;
@@ -183,7 +193,7 @@ function finish() {
     li.textContent = `Practice ${name}: ${e.stall.toFixed(1)} seconds searching${hints}`;
     return li;
   }));
-  $('cardStats').hidden = !tricky.length;
+  $('cardStats').hidden = !tricky.length || clean === total;
   $('sing').textContent = 'Sing it again';
   $('card').hidden = false;
   $('readout').textContent = '';
@@ -191,7 +201,7 @@ function finish() {
 }
 
 function readout() {
-  if (run.pitch === null) return mode === 'keys' ? '' : 'Listening…';
+  if (run.pitch === null) return 'Listening…';
   if (!run.current) return '';
   const off = run.pitch - run.target();
   const letter = pcName(run.pitch);
@@ -205,16 +215,8 @@ let lastReadout = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (mode !== 'idle') {
-    let sung;
-    if (mode === 'keys') {
-      keyPitch += dt * 8 * (held.has('ArrowUp') - held.has('ArrowDown'));
-      keyPitch = Math.max(run.target() - 14, Math.min(run.target() + 14, keyPitch));
-      sung = keyPitch;
-    } else {
-      sung = audio.read();
-    }
-    run.update(dt, sung);
+  if (playing) {
+    run.update(dt, audio.read());
     if (now - lastReadout > 120) {
       $('readout').textContent = readout();
       lastReadout = now;
@@ -234,8 +236,7 @@ $('file').onchange = (e) => {
   if (e.target.files[0]) importFile(e.target.files[0]);
   e.target.value = '';
 };
-$('sing').onclick = () => start('mic');
-$('keys').onclick = () => start('keys');
+$('sing').onclick = start;
 $('hearDo').onclick = hearDo;
 $('hearNote').onclick = hearNote;
 $('restart').onclick = reset;
@@ -252,20 +253,12 @@ for (const id of ['labels', 'tol', 'octave', 'transpose', 'minor']) {
     save();
     if (id === 'minor') {
       refreshNames();
-      if (mode === 'idle') reset();
+      if (!playing) reset();
     }
     Object.assign(run, options());
     if (id === 'octave' || id === 'transpose') run.octave = null;
   };
 }
-
-addEventListener('keydown', (e) => {
-  if (mode !== 'keys' || !['ArrowUp', 'ArrowDown'].includes(e.key) || e.target.closest?.('select, input')) return;
-  e.preventDefault();
-  held.add(e.key);
-});
-addEventListener('keyup', (e) => held.delete(e.key));
-addEventListener('blur', () => held.clear());
 
 addEventListener('dragover', (e) => {
   e.preventDefault();
